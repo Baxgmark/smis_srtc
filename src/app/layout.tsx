@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Sans_Thai } from "next/font/google";
+import { AppFooter } from "@/components/app-header";
 import "./globals.css";
 
 const notoThai = Noto_Sans_Thai({
@@ -10,13 +11,13 @@ const notoThai = Noto_Sans_Thai({
 
 export const metadata: Metadata = {
   title: "SMIS SRTC — ระบบเช็คชื่อครูที่ปรึกษา",
-  description: "ครูที่ปรึกษาเช็คชื่อนักเรียน และแจ้งเตือนผู้ปกครองผ่าน LINE",
+  description: "ระบบเช็คชื่อครูที่ปรึกษา วิทยาลัยเทคนิคสุราษฎร์ธานี",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="th" className={`${notoThai.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">{children}</body>
+      <body className="min-h-full flex flex-col bg-white text-black">{children}<AppFooter /></body>
     </html>
   );
 }

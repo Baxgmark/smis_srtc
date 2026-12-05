@@ -8,13 +8,6 @@ export const STATUS_LABEL: Record<Status, string> = {
   leave: "ลา",
 };
 
-export const STATUS_EMOJI: Record<Status, string> = {
-  present: "✅",
-  late: "⏰",
-  absent: "❌",
-  leave: "📝",
-};
-
 export function isStatus(v: unknown): v is Status {
   return typeof v === "string" && (STATUSES as readonly string[]).includes(v);
 }

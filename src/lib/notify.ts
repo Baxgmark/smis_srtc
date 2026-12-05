@@ -1,7 +1,7 @@
 import "server-only";
 import { query } from "./db";
 import { pushMessage } from "./line";
-import { STATUS_EMOJI, STATUS_LABEL, formatThaiDate, type Status } from "./constants";
+import { STATUS_LABEL, formatThaiDate, type Status } from "./constants";
 
 type Pending = {
   attendance_id: number;
@@ -27,11 +27,11 @@ export type NotifySummary = {
 
 function buildText(p: Pending) {
   const lines = [
-    "📋 แจ้งผลการเช็คชื่อ",
+    "แจ้งผลการเช็คชื่อ",
     `นักเรียน: ${p.prefix}${p.first_name} ${p.last_name}`,
     `รหัส: ${p.student_code}  ห้อง: ${p.classroom_name}`,
     `วันที่: ${formatThaiDate(p.date)}`,
-    `สถานะ: ${STATUS_EMOJI[p.status]} ${STATUS_LABEL[p.status]}`,
+    `สถานะ: ${STATUS_LABEL[p.status]}`,
   ];
   if (p.note) lines.push(`หมายเหตุ: ${p.note}`);
   if (p.teacher_name) lines.push(`ครูที่ปรึกษา: ${p.teacher_name}`);

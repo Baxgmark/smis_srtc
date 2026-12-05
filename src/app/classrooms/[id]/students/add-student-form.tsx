@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { addStudent, type AddStudentState } from "@/app/actions";
 
 export function AddStudentForm({ classroomId }: { classroomId: number }) {
@@ -30,7 +31,7 @@ export function AddStudentForm({ classroomId }: { classroomId: number }) {
         </button>
       </div>
       {state.error && <p className="mt-2 text-sm text-red-700">{state.error}</p>}
-      {state.ok && <p className="mt-2 text-sm text-emerald-700">✓ เพิ่มนักเรียนแล้ว</p>}
+      {state.ok && <p className="mt-2 inline-flex items-center gap-1 text-sm text-emerald-700"><CheckCircle2 className="h-4 w-4" aria-hidden="true" />เพิ่มนักเรียนแล้ว</p>}
     </form>
   );
 }

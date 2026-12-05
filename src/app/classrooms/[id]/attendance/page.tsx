@@ -29,11 +29,10 @@ async function Content({ params, searchParams }: PageProps<"/classrooms/[id]/att
   return (
     <>
       <AppHeader teacher={teacher} />
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4">
-        <h1 className="mb-3 text-2xl font-semibold">
-          {classroom.name}{" "}
-          <span className="text-base font-normal text-slate-500">{classroom.department}</span>
-        </h1>
+      <main className="page-shell">
+        <p className="section-kicker">ระบบดูแลช่วยเหลือนักเรียน · {classroom.department}</p>
+        <h1 className="page-title mt-1">{classroom.name}</h1>
+        <p className="page-subtitle">เช็คชื่อและติดตามการเข้าเรียนของนักเรียนในห้อง</p>
         <ClassroomTabs id={classroom.id} active="attendance" />
         {!isLineConfigured() && (
           <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">

@@ -36,19 +36,18 @@ async function Content({ params }: PageProps<"/classrooms/[id]/history">) {
   return (
     <>
       <AppHeader teacher={teacher} />
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4">
-        <h1 className="mb-3 text-2xl font-semibold">
-          {classroom.name}{" "}
-          <span className="text-base font-normal text-slate-500">{classroom.department}</span>
-        </h1>
+      <main className="page-shell">
+        <p className="section-kicker">รายงานการเข้าเรียน · {classroom.department}</p>
+        <h1 className="page-title mt-1">{classroom.name}</h1>
+        <p className="page-subtitle">ตรวจสอบภาพรวมการเช็คชื่อย้อนหลังของห้องเรียน</p>
         <ClassroomTabs id={classroom.id} active="history" />
-        <p className="mb-3 text-sm text-slate-500">สรุป 30 วันล่าสุด · คลิกวันที่เพื่อดู/แก้ไข</p>
+        <div className="mb-3 flex items-center justify-between gap-3"><p className="text-sm text-black">คลิกวันที่เพื่อดูหรือแก้ไขรายการเช็คชื่อ</p><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">30 วันล่าสุด</span></div>
         {byDate.size === 0 ? (
-          <div className="card p-6 text-slate-500">ยังไม่มีประวัติการเช็คชื่อ</div>
+          <div className="card p-6 text-black">ยังไม่มีประวัติการเช็คชื่อ</div>
         ) : (
           <div className="card overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+              <thead className="border-b border-slate-200 bg-[#f1f2f8] text-black">
                 <tr>
                   <th className="px-4 py-2 text-left font-medium">วันที่</th>
                   {STATUSES.map((s) => (

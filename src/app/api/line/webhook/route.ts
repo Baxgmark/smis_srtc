@@ -11,7 +11,7 @@ type LineEvent = {
 };
 
 const WELCOME =
-  "สวัสดีครับ 🙏 ระบบแจ้งผลเช็คชื่อนักเรียน\n" +
+  "สวัสดีครับ ระบบแจ้งผลเช็คชื่อนักเรียน\n" +
   "กรุณาพิมพ์ \"รหัสผูกบัญชี 6 ตัว\" ที่ได้รับจากครูที่ปรึกษา เพื่อรับแจ้งเตือนการมาเรียนของบุตรหลาน\n\n" +
   "พิมพ์ \"สถานะ\" เพื่อดูรายชื่อนักเรียนที่ผูกไว้";
 
@@ -71,7 +71,7 @@ async function handleEvent(event: LineEvent) {
     );
     if (!student) {
       await replyMessage(replyToken, [
-        { type: "text", text: "❌ ไม่พบรหัสนี้ กรุณาตรวจสอบรหัสกับครูที่ปรึกษาอีกครั้ง" },
+        { type: "text", text: "ไม่พบรหัสนี้ กรุณาตรวจสอบรหัสกับครูที่ปรึกษาอีกครั้ง" },
       ]);
       return;
     }
@@ -85,7 +85,7 @@ async function handleEvent(event: LineEvent) {
     await replyMessage(replyToken, [
       {
         type: "text",
-        text: `✅ ผูกบัญชีเรียบร้อย\nนักเรียน: ${student.name}\nห้อง: ${student.classroom}\n\nท่านจะได้รับแจ้งผลการเช็คชื่อทุกวันทาง LINE นี้`,
+        text: `ผูกบัญชีเรียบร้อย\nนักเรียน: ${student.name}\nห้อง: ${student.classroom}\n\nท่านจะได้รับแจ้งผลการเช็คชื่อทุกวันทาง LINE นี้`,
       },
     ]);
     return;
