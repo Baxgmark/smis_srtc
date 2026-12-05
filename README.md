@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SMIS SRTC — ระบบครูที่ปรึกษาเช็คชื่อ + แจ้งเตือน LINE ผู้ปกครอง
 
-## Getting Started
+Next.js 16 (React 19, Node.js) + PostgreSQL + LINE Messaging API
 
-First, run the development server:
+## ความสามารถ
+
+- ครูที่ปรึกษาล็อกอิน → เห็นเฉพาะห้องที่ตนเป็นที่ปรึกษา
+- เช็คชื่อรายวัน 4 สถานะ: มาเรียน / มาสาย / ขาดเรียน / ลา พร้อมหมายเหตุ (แก้ย้อนหลังได้)
+- บันทึกแล้ว **ส่ง LINE ส่วนตัวถึงผู้ปกครองทุกสถานะ** อัตโนมัติ
+  - ส่งซ้ำเฉพาะคนที่สถานะ/หมายเหตุเปลี่ยน, ส่งไม่สำเร็จจะลองใหม่ตอนบันทึกครั้งถัดไป
+  - log ทุกการส่งในตาราง `notification_log`
+- ผู้ปกครองผูก LINE ด้วย **รหัส 6 ตัว** ของนักเรียน (หน้า "นักเรียน & LINE ผู้ปกครอง")
+  - นักเรียน 1 คนผูกผู้ปกครองได้หลายบัญชี, ครูยกเลิกการผูก/สร้างรหัสใหม่ได้
+- ประวัติสรุป 30 วันล่าสุด
+
+## รันด้วย Docker (แนะนำ)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.docker.example .env      # แก้ POSTGRES_PASSWORD และค่า LINE
+docker compose up -d --build
+docker compose exec app node scripts/seed.mjs   # (ไม่บังคับ) ข้อมูลตัวอย่าง
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+เปิด http://localhost:3000 — container `app` จะ migrate ตารางให้อัตโนมัติทุกครั้งที่เริ่ม
+ข้อมูล PostgreSQL เก็บใน volume `pgdata` (ต่อจากเครื่อง host ได้ที่ `127.0.0.1:5433`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## รันแบบ dev (ใช้ PostgreSQL ในเครื่อง)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env.local       # ตั้ง DATABASE_URL
+npm install
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
 
-## Learn More
+บัญชีครูทดสอบจาก seed: ดูใน `scripts/seed.mjs`
 
-To learn more about Next.js, take a look at the following resources:
+## ตั้งค่า LINE
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. สร้าง LINE Official Account และเปิด Messaging API ที่ <https://developers.line.biz/console/>
+2. นำ **Channel secret** และ **Channel access token (long-lived)** ใส่ `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`
+3. ตั้ง Webhook URL = `https://<โดเมน>/api/line/webhook` และเปิด "Use webhook"
+4. ปิด Auto-reply messages ใน LINE Official Account Manager
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> ถ้าไม่ใส่ access token ระบบจะทำงานแบบ **dry-run** (พิมพ์ข้อความใน log ไม่ส่งจริง)
+> ⚠️ แจ้งทุกสถานะ = ประมาณ (จำนวนนักเรียน × จำนวนผู้ปกครอง × วันเรียน) ข้อความ/เดือน — ตรวจโควตาแพ็กเกจ LINE OA ให้พอ
 
-## Deploy on Vercel
+## โครงสร้าง
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| ไฟล์ | หน้าที่ |
+| --- | --- |
+| `db/schema.sql` | ตารางทั้งหมด |
+| `src/app/actions.ts` | Server Actions: login, บันทึกเช็คชื่อ, จัดการนักเรียน |
+| `src/lib/notify.ts` | ส่งแจ้งเตือนผู้ปกครอง |
+| `src/lib/line.ts` | LINE API + ตรวจลายเซ็น webhook |
+| `src/app/api/line/webhook/route.ts` | รับข้อความจากผู้ปกครอง (ผูกรหัส / "สถานะ") |

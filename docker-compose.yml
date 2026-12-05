@@ -1,0 +1,38 @@
+# ใช้: cp .env.docker.example .env แล้วแก้ค่า จากนั้น docker compose up -d --build
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: smis_srtc
+      POSTGRES_USER: ${POSTGRES_USER:-smis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ต้องตั้ง POSTGRES_PASSWORD ในไฟล์ .env}
+      TZ: Asia/Bangkok
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # เปิดพอร์ตให้เครื่อง host ต่อเข้าได้ (ใช้ 5433 เพื่อไม่ชนกับ PostgreSQL ในเครื่อง)
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d smis_srtc"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-smis}:${POSTGRES_PASSWORD}@db:5432/smis_srtc
+      LINE_CHANNEL_SECRET: ${LINE_CHANNEL_SECRET:-}
+      LINE_CHANNEL_ACCESS_TOKEN: ${LINE_CHANNEL_ACCESS_TOKEN:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SEED_TEACHER_PASSWORD: ${SEED_TEACHER_PASSWORD:-}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  pgdata:
