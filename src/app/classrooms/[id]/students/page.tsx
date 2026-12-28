@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { KeyRound } from "lucide-react";
 import { notFound } from "next/navigation";
 import { requireTeacher } from "@/lib/auth";
 import { getOwnClassroom, getStudentsWithParents } from "@/lib/data";
@@ -39,10 +38,13 @@ async function Content({ params }: PageProps<"/classrooms/[id]/students">) {
           <ol className="list-decimal space-y-0.5 pl-5 text-black">
             <li>ผู้ปกครองเพิ่มเพื่อน LINE Official Account ของวิทยาลัย</li>
             <li>
-              พิมพ์ <b>รหัสผูกบัญชี 6 ตัว</b> ของนักเรียน (ตามตารางด้านล่าง) ส่งในแชต
+              กดปุ่ม <b>ลงทะเบียน</b> ที่เมนูด้านล่างของแชต แล้วพิมพ์ <b>รหัสนักเรียน</b>
             </li>
             <li>ระบบตอบกลับยืนยัน — หลังจากนั้นจะได้รับแจ้งผลเช็คชื่อทุกวัน</li>
           </ol>
+          <p className="mt-2">
+            ใครทราบรหัสนักเรียนก็ลงทะเบียนได้ โปรดตรวจรายชื่อผู้ปกครองในตาราง และกด “ยกเลิก” หากไม่ใช่ผู้ปกครองจริง
+          </p>
           <p className="mt-3 inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">
             ผูกแล้ว {linked}/{active.length} คน · ผู้ปกครองหลายคนผูกกับนักเรียนคนเดียวกันได้
             {inactive > 0 && ` · ปิดใช้งาน ${inactive} คน`}
@@ -55,12 +57,6 @@ async function Content({ params }: PageProps<"/classrooms/[id]/students">) {
               <tr>
                 <th className="px-4 py-2 font-medium">รหัส</th>
                 <th className="px-4 py-2 font-medium">ชื่อ-สกุล</th>
-                <th className="px-4 py-2 font-medium">
-                  <span className="inline-flex items-center gap-1.5">
-                    <KeyRound className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-                    รหัสผูก LINE
-                  </span>
-                </th>
                 <th className="px-4 py-2 font-medium">ผู้ปกครองที่ผูกแล้ว</th>
                 <th className="px-4 py-2 font-medium">จัดการ</th>
               </tr>
@@ -75,7 +71,6 @@ async function Content({ params }: PageProps<"/classrooms/[id]/students">) {
                     prefix: s.prefix,
                     first_name: s.first_name,
                     last_name: s.last_name,
-                    link_code: s.link_code,
                     active: s.active,
                     parents: s.parents.map((p) => ({ id: p.id, display_name: p.display_name })),
                   }}

@@ -1,5 +1,4 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
 import { query, queryOne } from "./db";
 import type { Status } from "./constants";
 
@@ -16,7 +15,6 @@ export type StudentRow = {
   prefix: string;
   first_name: string;
   last_name: string;
-  link_code: string;
   parent_count: number;
 };
 
@@ -29,11 +27,6 @@ export type AttendanceRow = StudentRow & {
 
 export function fullName(s: { prefix: string; first_name: string; last_name: string }) {
   return `${s.prefix}${s.first_name} ${s.last_name}`;
-}
-
-const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export function newLinkCode() {
-  return Array.from(randomBytes(6), (x) => ALPHABET[x % ALPHABET.length]).join("");
 }
 
 export async function getTeacherClassrooms(teacherId: number) {
@@ -68,7 +61,7 @@ export async function getDaySummary(classroomId: number, date: string) {
 
 export async function getAttendanceSheet(classroomId: number, date: string) {
   return query<AttendanceRow>(
-    `SELECT s.id, s.student_code, s.prefix, s.first_name, s.last_name, s.link_code,
+    `SELECT s.id, s.student_code, s.prefix, s.first_name, s.last_name,
             (SELECT count(*)::int FROM parent_links p WHERE p.student_id = s.id) AS parent_count,
             a.status, a.note, a.notified_status, a.notified_note
        FROM students s
@@ -81,7 +74,7 @@ export async function getAttendanceSheet(classroomId: number, date: string) {
 
 export async function getStudentsWithParents(classroomId: number) {
   const students = await query<StudentRow & { active: boolean }>(
-    `SELECT s.id, s.student_code, s.prefix, s.first_name, s.last_name, s.link_code, s.active,
+    `SELECT s.id, s.student_code, s.prefix, s.first_name, s.last_name, s.active,
             (SELECT count(*)::int FROM parent_links p WHERE p.student_id = s.id) AS parent_count
        FROM students s
       WHERE s.classroom_id = $1

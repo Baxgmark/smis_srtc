@@ -9,8 +9,8 @@ Next.js 16 (React 19, Node.js) + PostgreSQL + LINE Messaging API
 - บันทึกแล้ว **ส่ง LINE ส่วนตัวถึงผู้ปกครองทุกสถานะ** อัตโนมัติ
   - ส่งซ้ำเฉพาะคนที่สถานะ/หมายเหตุเปลี่ยน, ส่งไม่สำเร็จจะลองใหม่ตอนบันทึกครั้งถัดไป
   - log ทุกการส่งในตาราง `notification_log`
-- ผู้ปกครองผูก LINE ด้วย **รหัส 6 ตัว** ของนักเรียน (หน้า "นักเรียน & LINE ผู้ปกครอง")
-  - นักเรียน 1 คนผูกผู้ปกครองได้หลายบัญชี, ครูยกเลิกการผูก/สร้างรหัสใหม่ได้
+- ผู้ปกครองกด **ลงทะเบียน** ใน rich menu แล้วพิมพ์ **รหัสนักเรียน**
+  - นักเรียน 1 คนผูกผู้ปกครองได้หลายบัญชี, ครูยกเลิกการผูกได้ (ใครทราบรหัสนักเรียนก็ลงทะเบียนได้ ควรตรวจรายชื่อผู้ปกครอง)
 - ประวัติสรุป 30 วันล่าสุด
 
 ## รันด้วย Docker (แนะนำ)
@@ -42,6 +42,7 @@ npm run dev
 2. นำ **Channel secret** และ **Channel access token (long-lived)** ใส่ `LINE_CHANNEL_SECRET`, `LINE_CHANNEL_ACCESS_TOKEN`
 3. ตั้ง Webhook URL = `https://<โดเมน>/api/line/webhook` และเปิด "Use webhook"
 4. ปิด Auto-reply messages ใน LINE Official Account Manager
+5. ติดตั้ง rich menu: `npm run line:menu`
 
 > ถ้าไม่ใส่ access token ระบบจะทำงานแบบ **dry-run** (พิมพ์ข้อความใน log ไม่ส่งจริง)
 > ⚠️ แจ้งทุกสถานะ = ประมาณ (จำนวนนักเรียน × จำนวนผู้ปกครอง × วันเรียน) ข้อความ/เดือน — ตรวจโควตาแพ็กเกจ LINE OA ให้พอ
@@ -54,4 +55,4 @@ npm run dev
 | `src/app/actions.ts` | Server Actions: login, บันทึกเช็คชื่อ, จัดการนักเรียน |
 | `src/lib/notify.ts` | ส่งแจ้งเตือนผู้ปกครอง |
 | `src/lib/line.ts` | LINE API + ตรวจลายเซ็น webhook |
-| `src/app/api/line/webhook/route.ts` | รับข้อความจากผู้ปกครอง (ผูกรหัส / "สถานะ") |
+| `src/app/api/line/webhook/route.ts` | รับข้อความจากผู้ปกครอง (ลงทะเบียน / "สถานะ" / ปุ่ม rich menu) |

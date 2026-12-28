@@ -1,9 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Pencil, RefreshCw, UserCheck, UserRound, UserX, X } from "lucide-react";
+import { Pencil, UserCheck, UserRound, UserX, X } from "lucide-react";
 import {
-  regenerateLinkCode,
   setStudentActive,
   unlinkParent,
   updateStudent,
@@ -16,7 +15,6 @@ export type StudentRowData = {
   prefix: string;
   first_name: string;
   last_name: string;
-  link_code: string;
   active: boolean;
   parents: { id: number; display_name: string | null }[];
 };
@@ -52,32 +50,6 @@ export function StudentRow({ student }: { student: StudentRowData }) {
               ปิดใช้งาน
             </span>
           )}
-        </td>
-        <td className="px-4 py-3">
-          <div className="flex items-center gap-2">
-            <code
-              className={`rounded-md border px-2.5 py-1 font-mono text-base font-semibold tracking-widest ${
-                student.active
-                  ? "border-indigo-100 bg-indigo-50 text-indigo-900"
-                  : "border-slate-200 bg-slate-100 text-slate-500"
-              }`}
-            >
-              {student.link_code}
-            </code>
-            {student.active && (
-              <form action={regenerateLinkCode}>
-                <input type="hidden" name="studentId" value={student.id} />
-                <button
-                  className={`${tinyButton} border-indigo-100 bg-white text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50 focus-visible:outline-indigo-500`}
-                  title="สร้างรหัสใหม่ (รหัสเดิมจะใช้ไม่ได้)"
-                  aria-label={`สร้างรหัสผูก LINE ใหม่สำหรับ ${name}`}
-                >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  สร้างใหม่
-                </button>
-              </form>
-            )}
-          </div>
         </td>
         <td className="px-4 py-3">
           {student.parents.length === 0 ? (
@@ -171,7 +143,7 @@ export function StudentRow({ student }: { student: StudentRowData }) {
 
       {editing && (
         <tr className="bg-[#f7f8fc]">
-          <td colSpan={5} className="px-4 py-4">
+          <td colSpan={4} className="px-4 py-4">
             <form action={action}>
               <input type="hidden" name="studentId" value={student.id} />
               <div className="grid gap-3 sm:grid-cols-[8rem_7rem_1fr_1fr_auto]">

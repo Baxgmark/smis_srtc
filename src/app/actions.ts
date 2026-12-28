@@ -9,7 +9,7 @@ import {
   requireTeacher,
   verifyPassword,
 } from "@/lib/auth";
-import { getOwnClassroom, newLinkCode } from "@/lib/data";
+import { getOwnClassroom } from "@/lib/data";
 import { isIsoDate, isStatus, todayBangkok } from "@/lib/constants";
 import { notifyParents, type NotifySummary } from "@/lib/notify";
 
@@ -112,14 +112,6 @@ async function ownStudent(teacherId: number, studentId: number) {
   );
 }
 
-export async function regenerateLinkCode(formData: FormData) {
-  const teacher = await requireTeacher();
-  const student = await ownStudent(teacher.id, Number(formData.get("studentId")));
-  if (!student) return;
-  await query("UPDATE students SET link_code = $1 WHERE id = $2", [newLinkCode(), student.id]);
-  refresh();
-}
-
 export async function unlinkParent(formData: FormData) {
   const teacher = await requireTeacher();
   const student = await ownStudent(teacher.id, Number(formData.get("studentId")));
@@ -151,9 +143,9 @@ export async function addStudent(
   if (exists) return { error: `รหัสนักเรียน ${code} มีอยู่แล้ว (อาจอยู่ในรายชื่อที่ปิดใช้งาน)` };
 
   await query(
-    `INSERT INTO students (student_code, prefix, first_name, last_name, classroom_id, link_code)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
-    [code, prefix, first, last, classroom.id, newLinkCode()],
+    `INSERT INTO students (student_code, prefix, first_name, last_name, classroom_id)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [code, prefix, first, last, classroom.id],
   );
   refresh();
   return { ok: true, at: Date.now() };

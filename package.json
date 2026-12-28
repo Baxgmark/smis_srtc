@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
-    "db:seed": "node --env-file-if-exists=.env.local scripts/seed.mjs"
+    "db:seed": "node --env-file-if-exists=.env.local scripts/seed.mjs",
+    "line:menu": "node --env-file-if-exists=.env.local scripts/line-rich-menu.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.88.0",

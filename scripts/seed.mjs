@@ -12,11 +12,6 @@ function hashPassword(password) {
   return `scrypt$${salt.toString("hex")}$${hash.toString("hex")}`;
 }
 
-const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-function linkCode() {
-  return Array.from(randomBytes(6), (x) => ALPHABET[x % ALPHABET.length]).join("");
-}
-
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 try {
@@ -49,10 +44,10 @@ try {
   ];
   for (const [code, prefix, first, last] of students) {
     await client.query(
-      `INSERT INTO students (student_code, prefix, first_name, last_name, classroom_id, link_code)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO students (student_code, prefix, first_name, last_name, classroom_id)
+       VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (student_code) DO NOTHING`,
-      [code, prefix, first, last, classroomId, linkCode()],
+      [code, prefix, first, last, classroomId],
     );
   }
   await client.query("COMMIT");

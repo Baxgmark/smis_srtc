@@ -32,10 +32,11 @@ CREATE TABLE IF NOT EXISTS students (
   first_name    TEXT NOT NULL,
   last_name     TEXT NOT NULL,
   classroom_id  INT NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
-  link_code     TEXT NOT NULL UNIQUE,        -- รหัสที่ผู้ปกครองพิมพ์ใน LINE เพื่อผูกบัญชี
+  link_code     TEXT UNIQUE,                 -- เลิกใช้แล้ว (ผู้ปกครองลงทะเบียนด้วย student_code)
   active        BOOLEAN NOT NULL DEFAULT true,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE students ALTER COLUMN link_code DROP NOT NULL;
 CREATE INDEX IF NOT EXISTS students_classroom_idx ON students(classroom_id);
 
 -- บัญชี LINE ของผู้ปกครองที่ผูกกับนักเรียน (นักเรียน 1 คนผูกได้หลายบัญชี)

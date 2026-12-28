@@ -3,7 +3,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 const API = "https://api.line.me/v2/bot";
 
-export type LineMessage = { type: "text"; text: string };
+export type PostbackAction = { type: "postback"; label: string; data: string; displayText: string };
+
+export type LineMessage = {
+  type: "text";
+  text: string;
+  quickReply?: { items: { type: "action"; action: PostbackAction }[] };
+};
 
 function token() {
   return process.env.LINE_CHANNEL_ACCESS_TOKEN || "";
