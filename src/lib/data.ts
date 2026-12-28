@@ -60,7 +60,7 @@ export async function getDaySummary(classroomId: number, date: string) {
   return query<{ status: Status; n: number }>(
     `SELECT a.status, count(*)::int AS n
        FROM attendance a JOIN students s ON s.id = a.student_id
-      WHERE s.classroom_id = $1 AND a.date = $2 AND s.active
+      WHERE s.classroom_id = $1 AND a.date = $2
       GROUP BY a.status`,
     [classroomId, date],
   );
@@ -73,19 +73,19 @@ export async function getAttendanceSheet(classroomId: number, date: string) {
             a.status, a.note, a.notified_status, a.notified_note
        FROM students s
        LEFT JOIN attendance a ON a.student_id = s.id AND a.date = $2
-      WHERE s.classroom_id = $1 AND s.active
+      WHERE s.classroom_id = $1 AND (s.active OR a.id IS NOT NULL)
       ORDER BY s.student_code`,
     [classroomId, date],
   );
 }
 
 export async function getStudentsWithParents(classroomId: number) {
-  const students = await query<StudentRow>(
-    `SELECT s.id, s.student_code, s.prefix, s.first_name, s.last_name, s.link_code,
+  const students = await query<StudentRow & { active: boolean }>(
+    `SELECT s.id, s.student_code, s.prefix, s.first_name, s.last_name, s.link_code, s.active,
             (SELECT count(*)::int FROM parent_links p WHERE p.student_id = s.id) AS parent_count
        FROM students s
-      WHERE s.classroom_id = $1 AND s.active
-      ORDER BY s.student_code`,
+      WHERE s.classroom_id = $1
+      ORDER BY s.active DESC, s.student_code`,
     [classroomId],
   );
   const parents = await query<{

@@ -58,9 +58,12 @@ export async function saveAttendance(_prev: SaveState, formData: FormData): Prom
   if (!isIsoDate(date)) return { error: "วันที่ไม่ถูกต้อง" };
   if (date > todayBangkok()) return { error: "เช็คชื่อล่วงหน้าไม่ได้" };
 
+  // ชุดเดียวกับที่ getAttendanceSheet แสดง: คนที่ปิดใช้งานแล้วแต่เคยเช็คชื่อวันนั้น ยังแก้ไขได้
   const valid = await query<{ id: number }>(
-    "SELECT id FROM students WHERE classroom_id = $1 AND active",
-    [classroomId],
+    `SELECT s.id FROM students s
+       LEFT JOIN attendance a ON a.student_id = s.id AND a.date = $2
+      WHERE s.classroom_id = $1 AND (s.active OR a.id IS NOT NULL)`,
+    [classroomId, date],
   );
   const entries: { studentId: number; status: string; note: string | null }[] = [];
   for (const { id } of valid) {
@@ -128,12 +131,12 @@ export async function unlinkParent(formData: FormData) {
   refresh();
 }
 
-export type AddStudentState = { error?: string; ok?: boolean; at?: number };
+export type StudentFormState = { error?: string; ok?: boolean; at?: number };
 
 export async function addStudent(
-  _prev: AddStudentState,
+  _prev: StudentFormState,
   formData: FormData,
-): Promise<AddStudentState> {
+): Promise<StudentFormState> {
   const teacher = await requireTeacher();
   const classroom = await getOwnClassroom(teacher.id, Number(formData.get("classroomId")));
   if (!classroom) return { error: "ไม่พบห้องเรียน" };
@@ -145,7 +148,7 @@ export async function addStudent(
   if (!code || !first || !last) return { error: "กรอกรหัส ชื่อ และนามสกุลให้ครบ" };
 
   const exists = await queryOne("SELECT 1 FROM students WHERE student_code = $1", [code]);
-  if (exists) return { error: `รหัสนักเรียน ${code} มีอยู่แล้ว` };
+  if (exists) return { error: `รหัสนักเรียน ${code} มีอยู่แล้ว (อาจอยู่ในรายชื่อที่ปิดใช้งาน)` };
 
   await query(
     `INSERT INTO students (student_code, prefix, first_name, last_name, classroom_id, link_code)
@@ -154,4 +157,45 @@ export async function addStudent(
   );
   refresh();
   return { ok: true, at: Date.now() };
+}
+
+export async function updateStudent(
+  _prev: StudentFormState,
+  formData: FormData,
+): Promise<StudentFormState> {
+  const teacher = await requireTeacher();
+  const student = await ownStudent(teacher.id, Number(formData.get("studentId")));
+  if (!student) return { error: "ไม่พบนักเรียน หรือคุณไม่ใช่ครูที่ปรึกษาห้องนี้" };
+
+  const code = String(formData.get("studentCode") ?? "").trim();
+  const prefix = String(formData.get("prefix") ?? "").trim();
+  const first = String(formData.get("firstName") ?? "").trim();
+  const last = String(formData.get("lastName") ?? "").trim();
+  if (!code || !first || !last) return { error: "กรอกรหัส ชื่อ และนามสกุลให้ครบ" };
+
+  const taken = await queryOne("SELECT 1 FROM students WHERE student_code = $1 AND id <> $2", [
+    code,
+    student.id,
+  ]);
+  if (taken) return { error: `รหัสนักเรียน ${code} ถูกใช้กับนักเรียนคนอื่นแล้ว` };
+
+  await query(
+    `UPDATE students SET student_code = $1, prefix = $2, first_name = $3, last_name = $4
+      WHERE id = $5`,
+    [code, prefix, first, last, student.id],
+  );
+  refresh();
+  return { ok: true, at: Date.now() };
+}
+
+/** ปิดใช้งาน = ซ่อนจากใบเช็คชื่อ ยกเว้นวันที่เช็คไปแล้ว และคืนสถานะได้ */
+export async function setStudentActive(formData: FormData) {
+  const teacher = await requireTeacher();
+  const student = await ownStudent(teacher.id, Number(formData.get("studentId")));
+  if (!student) return;
+  await query("UPDATE students SET active = $1 WHERE id = $2", [
+    formData.get("active") === "true",
+    student.id,
+  ]);
+  refresh();
 }

@@ -2,10 +2,10 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { addStudent, type AddStudentState } from "@/app/actions";
+import { addStudent, type StudentFormState } from "@/app/actions";
 
 export function AddStudentForm({ classroomId }: { classroomId: number }) {
-  const [state, action, pending] = useActionState<AddStudentState, FormData>(addStudent, {});
+  const [state, action, pending] = useActionState<StudentFormState, FormData>(addStudent, {});
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.ok) formRef.current?.reset();
